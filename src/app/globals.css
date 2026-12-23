@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-cream: #fffbf5;
+  --ink: #18181b;
+  --festive-red: #d93848;
+  --festive-green: #0f5132;
+  --festive-gold: #e5a93b;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-cream);
+  color: var(--ink);
+}
+
+/* Modo Fácil / À Prova de Idosos: fonte maior e botões ainda mais confortáveis */
+html.senior-mode {
+  font-size: 19px;
+}
+
+html.senior-mode button,
+html.senior-mode a[role="button"],
+html.senior-mode input,
+html.senior-mode select,
+html.senior-mode textarea {
+  min-height: 48px;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-white border border-stone-200/80 shadow-card;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-festive-red px-5 py-3 text-sm sm:text-base font-semibold text-white shadow-sm transition-all hover:bg-festive-red-dark active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-festive-green px-5 py-3 text-sm sm:text-base font-semibold text-white shadow-sm transition-all hover:bg-festive-green-light active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm sm:text-base font-semibold text-ink transition-all hover:border-stone-400 hover:bg-stone-50 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-ink placeholder:text-stone-400 transition-colors focus:border-festive-red focus:outline-none focus:ring-2 focus:ring-festive-red/20;
+  }
+
+  .label-field {
+    @apply block text-sm font-semibold text-stone-700 mb-1.5;
+  }
+}
