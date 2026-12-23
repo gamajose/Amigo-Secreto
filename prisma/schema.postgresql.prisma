@@ -1,0 +1,141 @@
+# Referência de schema para produção com PostgreSQL.
+# Para usar PostgreSQL, copie este arquivo para prisma/schema.prisma
+# e configure DATABASE_URL="postgresql://user:pass@host:5432/amigo_secreto".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organizer {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  events       Event[]
+}
+
+model Event {
+  id            String             @id @default(cuid())
+  slug          String             @unique
+  organizerId   String
+  title         String
+  description   String             @default("")
+  mode          String             @default("TRADICIONAL")
+  status        String             @default("OPEN")
+  grouped       Boolean            @default(false)
+  allowSelfJoin Boolean            @default(true)
+  minBudget     Int?
+  maxBudget     Int?
+  eventDate     DateTime?
+  location      String             @default("")
+  rules         String             @default("")
+  drawnAt       DateTime?
+  drawVersion   Int                @default(0)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  organizer    Organizer          @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  groups       EventGroup[]
+  participants Participant[]
+  exclusions   Exclusion[]
+  messages     AnonymousMessage[]
+
+  @@index([organizerId])
+}
+
+model EventGroup {
+  id           String        @id @default(cuid())
+  eventId      String
+  name         String
+  color        String        @default("#0F5132")
+  createdAt    DateTime      @default(now())
+
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  participants Participant[]
+
+  @@index([eventId])
+}
+
+model Participant {
+  id             String         @id @default(cuid())
+  eventId        String
+  groupId        String?
+  name           String
+  nickname       String         @default("")
+  phone          String         @default("")
+  cpfHash        String         @default("")
+  cpfLast4       String         @default("")
+  pin            String
+  magicToken     String         @unique
+  confirmed      Boolean        @default(false)
+  revealedAt     DateTime?
+  encryptedMatch String         @default("")
+  dislikes       String         @default("")
+  clothingSize   String         @default("")
+  wishlistNotes  String         @default("")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  group          EventGroup?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  wishlistItems  WishlistItem[]
+  exclusionsFrom Exclusion[]    @relation("ExclusionGiver")
+  exclusionsTo   Exclusion[]    @relation("ExclusionBlocked")
+
+  @@index([eventId])
+  @@index([eventId, cpfHash])
+  @@index([eventId, phone])
+  @@index([eventId, pin])
+}
+
+model WishlistItem {
+  id            String      @id @default(cuid())
+  participantId String
+  title         String
+  url           String      @default("")
+  notes         String      @default("")
+  priceEstimate Int?
+  priority      Int         @default(2)
+  createdAt     DateTime    @default(now())
+
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@index([participantId])
+}
+
+model Exclusion {
+  id                String      @id @default(cuid())
+  eventId           String
+  giverId           String
+  blockedReceiverId String
+  reason            String      @default("")
+  createdAt         DateTime    @default(now())
+
+  event             Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  giver             Participant @relation("ExclusionGiver", fields: [giverId], references: [id], onDelete: Cascade)
+  blockedReceiver   Participant @relation("ExclusionBlocked", fields: [blockedReceiverId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, giverId, blockedReceiverId])
+  @@index([eventId])
+}
+
+model AnonymousMessage {
+  id            String   @id @default(cuid())
+  eventId       String
+  drawVersion   Int
+  pairHash      String
+  senderRole    String
+  encryptedBody String
+  createdAt     DateTime @default(now())
+
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, drawVersion, pairHash])
+}
