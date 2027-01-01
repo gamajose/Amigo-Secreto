@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo seguindo [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.0.1] - 2027-01-01
+
+### Adicionado
+- `AGENTS.md` com ponteiros de navegação, comandos de verificação (`typecheck`, `lint`, `test`) e invariantes de privacidade/Git.
+- `GLOSSARY.md` estabelecendo a linguagem ubíqua do domínio (`Organizer`, `Event`, `Participant`, `Encrypted Match`, `Exclusion`, `Wishlist Item`).
+
 ## [2.0.0] - 2026-12-23
 
 ### Reformulação Completa do Zero (Web App + PWA Mobile-First)
